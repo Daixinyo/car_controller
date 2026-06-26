@@ -40,6 +40,7 @@ class _GameControllerPageState extends State<GameControllerPage> {
 
   void onButtonPressed(String key) {
     setState(() {
+      moveController.move(key);
       currentAction = key;
     });
 
@@ -105,7 +106,7 @@ class _GameControllerPageState extends State<GameControllerPage> {
             Positioned(
               left: 50,
               bottom: 35,
-              child: DirectionPad(
+              child: Direction(
                 onPressed: onButtonPressed,
                 onReleased: onButtonReleased,
               ),
@@ -143,24 +144,40 @@ class _GameControllerPageState extends State<GameControllerPage> {
   }
 }
 
-class DirectionPad extends StatelessWidget {
+class Direction extends StatefulWidget {
+  // 1. 在這裡定義接收外部傳進來的 function
   final void Function(String key) onPressed;
   final VoidCallback onReleased;
 
-  const DirectionPad({
+  const Direction({
     super.key,
     required this.onPressed,
     required this.onReleased,
   });
+  @override
+  State<Direction> createState() => DirectionPad();
+}
+
+class DirectionPad extends State<Direction> {
+  // final void Function(String key) onPressed;
+  // final VoidCallback onReleased;
+
+  // const DirectionPad({
+  //   super.key,
+  //   required this.onPressed,
+  //   required this.onReleased,
+  // });
+
+  MoveController moveController = Get.put(MoveController());
 
   Widget controlButton({
     required IconData icon,
     required String command,
   }) {
     return GestureDetector(
-      onTapDown: (_) => onPressed(command),
-      onTapUp: (_) => onReleased(),
-      onTapCancel: onReleased,
+      onTapDown: (_) => moveController.move(command),
+      onTapUp: (_) => widget.onReleased(),
+      onTapCancel: widget.onReleased,
       child: Container(
         width: 72,
         height: 72,
@@ -226,9 +243,9 @@ class DirectionPad extends StatelessWidget {
 
           // 中間停止鍵
           GestureDetector(
-            onTapDown: (_) => onPressed('stop'),
-            onTapUp: (_) => onReleased(),
-            onTapCancel: onReleased,
+            // onTapDown: (_) => onPressed('stop'),
+            // onTapUp: (_) => onReleased(),
+            // onTapCancel: onReleased,
             child: Container(
               width: 72,
               height: 72,
