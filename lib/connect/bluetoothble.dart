@@ -79,16 +79,4 @@ class Bluetoothble extends GetxController {
       Get.snackbar('Error', '$e', backgroundColor: Colors.red, colorText: Colors.white);
     }
   }
-
-  // Future<void> receiveDataFromDevice() async {
-  //   try {
-  //     await bluetoothCharacteristic!.setNotifyValue(true);
-  //     if (bluetoothCharacteristic != null) {
-  //       bluetoothCharacteristic?.onValueReceived.listen((value) {
-  //       });
-  //     }
-  //   } catch (e) {
-  //     Get.snackbar('ERROR BLE Receive', '$e');
-  //   }
-  // }
 }
