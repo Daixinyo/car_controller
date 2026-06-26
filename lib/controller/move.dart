@@ -1,7 +1,11 @@
-// import 'dart:convert';
+import 'dart:convert';
+import 'package:get/get.dart';
+import '../connect/bluetoothble.dart';
 
 class MoveController {
-  
+  Bluetoothble bluetoothble = Get.put(Bluetoothble());
+
+
   Map<String, dynamic> moveVel = {};
   String jsonString = '';
 
@@ -23,10 +27,17 @@ class MoveController {
     else if(command == 'back') {
       moveVel = {"v": -0.2, "w": 0.0};
     }
+    else {
+
+    }
+    jsonString = jsonEncode(moveVel);
+    await bluetoothble.transDataToDevice(jsonString);
     
   }
 
   Future<void> moveStop() async {
     moveVel = {"v": 0.0, "w": 0.0};
+    jsonString = jsonEncode(moveVel);
+    await bluetoothble.transDataToDevice(jsonString);
   }
 }
