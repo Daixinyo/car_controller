@@ -63,7 +63,19 @@ class Bluetoothble extends GetxController {
             backgroundColor: Colors.green,
             colorText: Colors.white,
           );
+
+          try {
+            if (GetPlatform.isAndroid) { // MTU 請求主要針對 Android，iOS 會自動協商
+              await Future.delayed(const Duration(milliseconds: 500));
+              await device.requestMtu(512);
+              Get.snackbar('Success 512', 'Nice', backgroundColor: Colors.green, colorText: Colors.white);
+            }
+          } catch (e) {
+            Get.snackbar('ERROR', '$e', backgroundColor: Colors.red, colorText: Colors.white);
+          }
         }
+
+        
 
         if (state == BluetoothConnectionState.disconnected) {
           bluetoothDevice = null;
@@ -118,7 +130,6 @@ class Bluetoothble extends GetxController {
       if (bluetoothCharacteristic != null) {
         transMessage = utf8.encode(message);
         
-        // 🔴 修正 7：這裡傳入轉碼後的 byte 陣列
         await bluetoothCharacteristic!.write(transMessage, withoutResponse: false);
         
       } else {

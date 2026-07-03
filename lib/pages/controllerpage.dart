@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../controller/move.dart';
+import '../connect/mqtt.dart';
 
 class GameControllerPage extends StatefulWidget {
   const GameControllerPage({super.key});
@@ -13,13 +14,15 @@ class GameControllerPage extends StatefulWidget {
 
 class _GameControllerPageState extends State<GameControllerPage> {
   MoveController moveController = Get.put(MoveController());
+  WifiMQTT wifiMQTT = Get.put(WifiMQTT());
 
   String currentAction = 'idle';
 
   @override
   void initState() {
     super.initState();
-
+    wifiMQTT.initialMQTT();
+    
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
@@ -43,19 +46,13 @@ class _GameControllerPageState extends State<GameControllerPage> {
       moveController.move(key);
       currentAction = key;
     });
-
-    // 之後這裡可以傳送控制指令
-    // 例如：forward / backward / left / right / stop
   }
 
   void onButtonReleased() {
     setState(() {
       moveController.moveStop();
+      currentAction = 'stop';
     });
-
-
-
-    // 車子控制建議：放開按鈕就送 STOP
   }
 
   @override
@@ -71,7 +68,7 @@ class _GameControllerPageState extends State<GameControllerPage> {
                 width: 280,
                 height: 120,
                 decoration: BoxDecoration(
-                  color: Colors.grey[300],
+                  color: Colors.grey[800], // 💡 修正：改成深色系比較符合文字顏色
                   borderRadius: BorderRadius.circular(30),
                   border: Border.all(
                     color: Colors.black,
@@ -145,7 +142,6 @@ class _GameControllerPageState extends State<GameControllerPage> {
 }
 
 class Direction extends StatefulWidget {
-  // 1. 在這裡定義接收外部傳進來的 function
   final void Function(String key) onPressed;
   final VoidCallback onReleased;
 
@@ -159,23 +155,15 @@ class Direction extends StatefulWidget {
 }
 
 class DirectionPad extends State<Direction> {
-  // final void Function(String key) onPressed;
-  // final VoidCallback onReleased;
-
-  // const DirectionPad({
-  //   super.key,
-  //   required this.onPressed,
-  //   required this.onReleased,
-  // });
-
-  MoveController moveController = Get.put(MoveController());
+  // 🔴 修正：移除這裡重複 Get.put 的 moveController，改用父層傳入的 function
 
   Widget controlButton({
     required IconData icon,
     required String command,
   }) {
     return GestureDetector(
-      onTapDown: (_) => moveController.move(command),
+      // 🔴 修正：點擊時統一呼叫外部傳進來的 widget.onPressed，確保資料排隊發送與 UI 同步
+      onTapDown: (_) => widget.onPressed(command),
       onTapUp: (_) => widget.onReleased(),
       onTapCancel: widget.onReleased,
       child: Container(
@@ -184,11 +172,11 @@ class DirectionPad extends State<Direction> {
         decoration: BoxDecoration(
           color: const Color(0xff2a2f3a),
           borderRadius: BorderRadius.circular(18),
-          boxShadow: [
+          boxShadow: const [
             BoxShadow(
-              color: Colors.grey,
+              color: Colors.black45,
               blurRadius: 10,
-              offset: const Offset(0, 5),
+              offset: Offset(0, 5),
             ),
           ],
           border: Border.all(
@@ -243,20 +231,20 @@ class DirectionPad extends State<Direction> {
 
           // 中間停止鍵
           GestureDetector(
-            // onTapDown: (_) => onPressed('stop'),
-            // onTapUp: (_) => onReleased(),
-            // onTapCancel: onReleased,
+            onTapDown: (_) => widget.onPressed('stop'),
+            onTapUp: (_) => widget.onReleased(),
+            onTapCancel: widget.onReleased,
             child: Container(
               width: 72,
               height: 72,
-              decoration: BoxDecoration(
-                color: const Color(0xffc0392b),
+              decoration: const BoxDecoration(
+                color: Color(0xffc0392b),
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.grey,
+                    color: Colors.black45,
                     blurRadius: 10,
-                    offset: const Offset(0, 5),
+                    offset: Offset(0, 5),
                   ),
                 ],
               ),
@@ -304,11 +292,11 @@ class ActionButtons extends StatelessWidget {
         decoration: BoxDecoration(
           color: color,
           shape: BoxShape.circle,
-          boxShadow: [
+          boxShadow: const [
             BoxShadow(
-              color: Colors.grey,
+              color: Colors.black45,
               blurRadius: 12,
-              offset: const Offset(0, 6),
+              offset: Offset(0, 6),
             ),
           ],
           border: Border.all(
