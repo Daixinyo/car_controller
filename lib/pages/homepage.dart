@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../connect/bluetoothble.dart';
+// import '../connect/bluetoothble.dart';
+// import '../connect/mqtt.dart';
 import 'controllerpage.dart';
 
 class Home extends StatefulWidget {
@@ -11,12 +12,20 @@ class Home extends StatefulWidget {
 }
 
 class HomePage extends State<Home> {
-  Bluetoothble bluetoothble = Get.put(Bluetoothble());
+  // Bluetoothble bluetoothble = Get.put(Bluetoothble());
+  // WifiMQTT wifiMQTT = Get.put(WifiMQTT());
 
   @override
   void initState() {
     super.initState();
-    bluetoothble.scanResults.clear();
+    // bluetoothble.scanResults.clear();
+    // wifiMQTT.initialMQTT();
+
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   if (wifiMQTT.isConnect) {
+    //     Get.to(() => const GameControllerPage());
+    //   }
+    // });
   }
 
   @override
@@ -33,7 +42,7 @@ class HomePage extends State<Home> {
           children: [
             ElevatedButton(
               onPressed: () async {
-                await bluetoothble.scanDevice();
+                // await bluetoothble.scanDevice();
               },
               child: Text('Scan'),
             ),
@@ -43,14 +52,14 @@ class HomePage extends State<Home> {
                 child: Obx(
                   () => ListView.separated(
                     itemBuilder: (BuildContext context, int index) {
-                      final device = bluetoothble.scanResults[index];
-                      String deviceName = device.device.platformName;
+                      // final device = bluetoothble.scanResults[index];
+                      // String deviceName = device.device.platformName;
 
                       return ListTile(
                         leading: Icon(Icons.bluetooth_audio_outlined),
-                        title: Text(deviceName),
+                        title: Text('deviceName'),
                         onTap: () async {
-                          await bluetoothble.connectDevice(device.device);
+                          // await bluetoothble.connectDevice(device.device);
                           Get.to(GameControllerPage());
                         },
                       );
@@ -58,7 +67,8 @@ class HomePage extends State<Home> {
                     separatorBuilder: (BuildContext context, int index) {
                       return Divider(color: Colors.grey);
                     },
-                    itemCount: bluetoothble.scanResults.length,
+                    // itemCount: bluetoothble.scanResults.length,
+                    itemCount: 1,
                   ),
                 ),
               ),

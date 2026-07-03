@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import 'pages/homepage.dart';
+// import 'pages/homepage.dart';
+import 'pages/controllerpage.dart';
 
 void main() {
   runApp(const MyApp());
@@ -19,7 +20,8 @@ class MyAppPage extends State<MyApp> {
   Widget build(BuildContext context) {
     return GetMaterialApp(
       debugShowCheckedModeBanner: false,
-      home: Home(),
+      // home: Home(),
+      home: GameControllerPage(),
     );
   } 
 }
