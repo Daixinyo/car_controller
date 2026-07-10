@@ -57,7 +57,7 @@ class HomePage extends State<Home> {
 
                       return ListTile(
                         leading: Icon(Icons.bluetooth_audio_outlined),
-                        title: Text('deviceName'),
+                        title: Text('Connect Device'),
                         onTap: () async {
                           // await bluetoothble.connectDevice(device.device);
                           Get.to(GameControllerPage());
